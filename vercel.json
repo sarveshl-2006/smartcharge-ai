@@ -1,8 +1,22 @@
 {
-  "rewrites": [
+  "services": {
+    "frontend": {
+      "root": "frontend",
+      "framework": "create-react-app"
+    },
+    "backend": {
+      "root": "backend",
+      "framework": "express"
+    }
+  },
+  "routes": [
+    {
+      "source": "/api/(.*)",
+      "service": "backend"
+    },
     {
       "source": "/(.*)",
-      "destination": "/index.html"
+      "service": "frontend"
     }
   ]
 }
