@@ -275,18 +275,18 @@ export default function Login() {
                         <button type="button" onClick={() => setTab('signin')} style={{ background: 'none', border: 'none', color: '#00BFFF', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
                           Sign In
                         </button>
-                      </div>
-                    </div>
+                      </p>
+                    </form>
+                  )}
+                </div>
+              </>
+            )}
+          </div>
 
-                    <p style={{ textAlign: 'center', fontSize: 11, color: '#4a5568', marginTop: 20 }}>
-                      SmartCharge AI v2.0 — Secure Industrial Monitoring Platform
-                    </p>
-                  </div>
-            );
+          <p style={{ textAlign: 'center', fontSize: 11, color: '#4a5568', marginTop: 20 }}>
             SmartCharge AI v2.0 — Secure Industrial Monitoring Platform
           </p>
         </div>
       </div>
-    </GoogleOAuthProvider>
   );
 }
