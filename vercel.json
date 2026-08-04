@@ -12,11 +12,17 @@
   "routes": [
     {
       "source": "/api/(.*)",
-      "service": "backend"
+      "destination": {
+        "type": "service",
+        "service": "backend"
+      }
     },
     {
-      "source": "/(.*)",
-      "service": "frontend"
+      "source": "(/.*)",
+      "destination": {
+        "type": "service",
+        "service": "frontend"
+      }
     }
   ]
 }
