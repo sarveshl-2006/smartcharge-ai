@@ -1,11 +1,9 @@
 import { useState } from 'react';
 import { MdEvStation, MdEmail, MdLock, MdVisibility, MdVisibilityOff, MdPerson, MdSecurity, MdAdminPanelSettings, MdEngineering, MdRemoveRedEye } from 'react-icons/md';
-import { GoogleLogin } from '@react-oauth/google';
-import { GoogleOAuthProvider } from '@react-oauth/google';
 import api from '../utils/api';
 import toast from 'react-hot-toast';
 
-const GOOGLE_CLIENT_ID = process.env.REACT_APP_GOOGLE_CLIENT_ID || 'your_google_client_id';
+// Google sign-in removed; use email/password or other providers
 
 const ROLES = [
   { value: 'admin', label: 'Admin', icon: MdAdminPanelSettings, color: '#FF5252', bg: 'rgba(255,82,82,0.12)', desc: 'Full system access' },
@@ -79,20 +77,9 @@ export default function Login() {
     } finally { setLoading(false); }
   };
 
-  // ── Google OAuth ─────────────────────────────────────────
-  const handleGoogle = async (credentialResponse) => {
-    setLoading(true);
-    try {
-      const res = await api.post('/auth/google', { credential: credentialResponse.credential, role: selectedRole });
-      toast.success(`Welcome, ${res.data.user.name}!`);
-      saveAndRedirect(res.data);
-    } catch (err) {
-      toast.error(err.response?.data?.message || 'Google sign-in failed');
-    } finally { setLoading(false); }
-  };
+  // Google sign-in removed; use email/password flows
 
   return (
-    <GoogleOAuthProvider clientId={GOOGLE_CLIENT_ID}>
       <div style={{
         minHeight: '100vh', background: '#0B1120',
         display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -202,19 +189,7 @@ export default function Login() {
                         {loading ? 'Signing in...' : 'Sign In'}
                       </button>
 
-                      {/* Divider */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-                        <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.08)' }} />
-                        <span style={{ fontSize: 11, color: '#4a5568', fontWeight: 600 }}>OR CONTINUE WITH</span>
-                        <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.08)' }} />
-                      </div>
-
-                      {/* Google Sign In */}
-                      <div style={{ display: 'flex', justifyContent: 'center' }}>
-                        <GoogleLogin onSuccess={handleGoogle} onError={() => toast.error('Google sign-in failed')}
-                          theme="filled_black" shape="rectangular" size="large" width="400"
-                          text="signin_with" logo_alignment="left" />
-                      </div>
+                      {/* Alternative sign-in providers removed */}
 
                       <p style={{ textAlign: 'center', fontSize: 12, color: '#B0BEC5', marginTop: 16 }}>
                         Don't have an account?{' '}
@@ -293,34 +268,21 @@ export default function Login() {
                         {loading ? 'Creating account...' : 'Create Account'}
                       </button>
 
-                      {/* Divider */}
-                      <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 16 }}>
-                        <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.08)' }} />
-                        <span style={{ fontSize: 11, color: '#4a5568', fontWeight: 600 }}>OR SIGN UP WITH</span>
-                        <div style={{ flex: 1, height: 1, background: 'rgba(255,255,255,0.08)' }} />
-                      </div>
-
-                      {/* Google Sign Up */}
-                      <div style={{ display: 'flex', justifyContent: 'center' }}>
-                        <GoogleLogin onSuccess={handleGoogle} onError={() => toast.error('Google sign-up failed')}
-                          theme="filled_black" shape="rectangular" size="large" width="400"
-                          text="signup_with" logo_alignment="left" />
-                      </div>
+                      {/* Alternative sign-up providers removed */}
 
                       <p style={{ textAlign: 'center', fontSize: 12, color: '#B0BEC5', marginTop: 16 }}>
                         Already have an account?{' '}
                         <button type="button" onClick={() => setTab('signin')} style={{ background: 'none', border: 'none', color: '#00BFFF', cursor: 'pointer', fontSize: 12, fontWeight: 600 }}>
                           Sign In
                         </button>
-                      </p>
-                    </form>
-                  )}
-                </div>
-              </>
-            )}
-          </div>
+                      </div>
+                    </div>
 
-          <p style={{ textAlign: 'center', fontSize: 11, color: '#4a5568', marginTop: 20 }}>
+                    <p style={{ textAlign: 'center', fontSize: 11, color: '#4a5568', marginTop: 20 }}>
+                      SmartCharge AI v2.0 — Secure Industrial Monitoring Platform
+                    </p>
+                  </div>
+            );
             SmartCharge AI v2.0 — Secure Industrial Monitoring Platform
           </p>
         </div>
