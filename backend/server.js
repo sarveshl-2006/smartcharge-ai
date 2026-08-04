@@ -13,6 +13,12 @@ app.use(cors());
 app.use(express.json());
 app.use((req, res, next) => { req.io = io; next(); });
 
+// Health endpoint for deployment checks
+app.get('/api/health', (req, res) => {
+  const state = mongoose.connection.readyState; // 0 disconnected, 1 connected
+  res.json({ ok: state === 1, mongooseState: state });
+});
+
 // Routes
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/battery', require('./routes/battery'));

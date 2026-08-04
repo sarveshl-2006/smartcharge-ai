@@ -65,7 +65,13 @@ router.post('/register', async (req, res) => {
       user: { id: user._id, name: user.name, email: user.email, role: user.role }
     });
   } catch (err) {
-    res.status(500).json({ message: err.message });
+    console.error('Register error:', err);
+    const payload = { message: 'Registration failed' };
+    if (process.env.NODE_ENV !== 'production') {
+      payload.detail = err.message;
+      payload.stack = err.stack && err.stack.split('\n').slice(0,3).join(' | ');
+    }
+    res.status(500).json(payload);
   }
 });
 
