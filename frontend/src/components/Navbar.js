@@ -61,6 +61,11 @@ export default function Navbar({ onMenuClick }) {
           {connected ? <MdWifi size={14} color="#00E676" /> : <MdWifiOff size={14} color="#FF5252" />}
           <span style={{ fontSize: 11, fontWeight: 600, color: connected ? '#00E676' : '#FF5252' }}>{connected ? 'LIVE' : 'OFFLINE'}</span>
         </div>
+        {/* ESP32 status */}
+        <div style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '4px 10px', borderRadius: 6, background: esp32Online ? 'rgba(0,230,118,0.08)' : 'rgba(255,82,82,0.08)', border: `1px solid ${esp32Online ? 'rgba(0,230,118,0.2)' : 'rgba(255,82,82,0.2)'}` }}>
+          <div style={{ width: 8, height: 8, borderRadius: '50%', background: esp32Online ? '#00E676' : '#FF5252' }} />
+          <span style={{ fontSize: 11, fontWeight: 600, color: esp32Online ? '#00E676' : '#FF5252' }}>ESP32: {esp32Online ? 'ON' : 'OFF'}</span>
+        </div>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>

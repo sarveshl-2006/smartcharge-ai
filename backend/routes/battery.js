@@ -1,21 +1,14 @@
 const express = require('express');
 const BatteryData = require('../models/BatteryData');
+const ChargingHistory = require('../models/ChargingHistory');
+const EnergyManagement = require('../models/EnergyManagement');
 const { protect } = require('../middleware/auth');
 const router = express.Router();
 
-// Seed initial battery data
-const seedBattery = async () => {
-  const exists = await BatteryData.findOne();
-  if (!exists) {
-    await BatteryData.create({
-      vehicleId: 'BUS-001', voltage: 48.5, current: 15.2, power: 737.6,
-      temperature: 32, soc: 65, soh: 94, chargingStatus: 'Charging',
-      chargingStartTime: new Date(Date.now() - 3600000), energyDelivered: 12.5,
-      remainingChargingTime: 45, batteryHealth: 'Good', relayStatus: 'ON', systemStatus: 'Active'
-    });
-  }
-};
-seedBattery();
+// Track previous charging status to detect session start/end
+let prevStatus = null;
+let sessionStart = null;
+let sessionSOCBefore = null;
 
 router.get('/live', protect, async (req, res) => {
   try {
@@ -26,15 +19,73 @@ router.get('/live', protect, async (req, res) => {
   }
 });
 
+// Called by ESP32 every 5 seconds with real sensor data
 router.post('/', async (req, res) => {
   try {
-    const existing = await BatteryData.findOne({ vehicleId: req.body.vehicleId || 'BUS-001' });
+    const payload = req.body;
+    const vehicleId = payload.vehicleId || 'BUS-001';
+
+    // Upsert battery record
+    const existing = await BatteryData.findOne({ vehicleId });
+    let updated;
     if (existing) {
-      const updated = await BatteryData.findByIdAndUpdate(existing._id, req.body, { new: true });
-      return res.json(updated);
+      updated = await BatteryData.findByIdAndUpdate(existing._id, payload, { new: true });
+    } else {
+      updated = await BatteryData.create(payload);
     }
-    const data = await BatteryData.create(req.body);
-    res.status(201).json(data);
+
+    // Auto-log charging history from real ESP32 transitions
+    const currentStatus = payload.chargingStatus;
+
+    // Session started
+    if (prevStatus !== 'Charging' && currentStatus === 'Charging') {
+      sessionStart = new Date();
+      sessionSOCBefore = payload.soc;
+    }
+
+    // Session ended (Complete or Fault or Idle after Charging)
+    if (prevStatus === 'Charging' && currentStatus !== 'Charging' && sessionStart) {
+      const now = new Date();
+      const duration = Math.round((now - sessionStart) / 60000);
+      const energy = await EnergyManagement.findOne().sort({ updatedAt: -1 });
+
+      await ChargingHistory.create({
+        vehicleId,
+        chargingStartTime: sessionStart,
+        chargingEndTime: now,
+        chargingDuration: duration,
+        energyDelivered: payload.energyDelivered || 0,
+        socBefore: sessionSOCBefore || 0,
+        socAfter: payload.soc || 0,
+        energySource: energy?.chargingSource || 'Solar',
+        chargingStatus: currentStatus === 'Complete' ? 'Complete' :
+                        currentStatus === 'Fault' ? 'Fault' : 'Interrupted'
+      });
+
+      sessionStart = null;
+      sessionSOCBefore = null;
+    }
+
+    prevStatus = currentStatus;
+
+    // Update system status: ESP32 is online since it just posted
+    const SystemStatus = require('../models/SystemStatus');
+    await SystemStatus.findOneAndUpdate(
+      {},
+      {
+        esp32Connection: 'Online',
+        stationConnection: 'Online',
+        busConnection: payload.systemStatus === 'Active' ? 'Online' : 'Warning',
+        wirelessCommStatus: 'Online',
+        relayStatus: payload.relayStatus || 'OFF',
+        databaseStatus: 'Online',
+        apiStatus: 'Online',
+        dashboardStatus: 'Online'
+      },
+      { upsert: true, new: true }
+    );
+
+    res.json(updated);
   } catch (err) {
     res.status(500).json({ message: err.message });
   }

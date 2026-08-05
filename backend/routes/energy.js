@@ -3,19 +3,6 @@ const EnergyManagement = require('../models/EnergyManagement');
 const { protect } = require('../middleware/auth');
 const router = express.Router();
 
-const seedEnergy = async () => {
-  const exists = await EnergyManagement.findOne();
-  if (!exists) {
-    await EnergyManagement.create({
-      solarVoltage: 24.6, solarCurrent: 8.3, solarBatteryVoltage: 25.2,
-      solarBatteryPercentage: 78, gridStatus: 'OFF', relayStatus: 'ON',
-      chargingSource: 'Solar', todaySolarEnergyUsed: 18.4,
-      todayGridEnergyUsed: 0, totalEnergyDelivered: 342.7
-    });
-  }
-};
-seedEnergy();
-
 router.get('/', protect, async (req, res) => {
   try {
     const data = await EnergyManagement.findOne().sort({ updatedAt: -1 });

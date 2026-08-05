@@ -62,6 +62,7 @@ export default function Dashboard() {
 
   const b = data?.battery || {};
   const e = data?.energy || {};
+  const hasRealData = !!data?.battery;
 
   const statusCards = [
     { title: 'Vehicle ID', value: b.vehicleId || 'BUS-001', status: 'Active', icon: MdDirectionsBus },
@@ -79,6 +80,39 @@ export default function Dashboard() {
 
   return (
     <div>
+      {/* ESP32 Connection Banner */}
+      {!hasRealData ? (
+        <div style={{
+          background: 'rgba(255,82,82,0.08)', border: '1px solid rgba(255,82,82,0.3)',
+          borderRadius: 12, padding: '14px 20px', marginBottom: 16,
+          display: 'flex', alignItems: 'center', gap: 12
+        }}>
+          <div style={{ width: 12, height: 12, borderRadius: '50%', background: '#FF5252', flexShrink: 0 }} />
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: '#FF5252' }}>⚠️ ESP32 Not Connected — No Real Data</div>
+            <div style={{ fontSize: 11, color: '#B0BEC5', marginTop: 2 }}>
+              MAC: <span style={{ color: '#00BFFF', fontFamily: 'JetBrains Mono' }}>00:70:07:25:52:C4</span> &nbsp;|&nbsp;
+              Flash firmware → connect to <span style={{ color: '#FFC107' }}>IOT</span> WiFi → POST to <span style={{ color: '#00BFFF', fontFamily: 'JetBrains Mono' }}>10.65.95.250:8888</span>
+            </div>
+          </div>
+        </div>
+      ) : (
+        <div style={{
+          background: 'rgba(0,230,118,0.08)', border: '1px solid rgba(0,230,118,0.3)',
+          borderRadius: 12, padding: '14px 20px', marginBottom: 16,
+          display: 'flex', alignItems: 'center', gap: 12
+        }}>
+          <div style={{ width: 12, height: 12, borderRadius: '50%', background: '#00E676', flexShrink: 0 }} />
+          <div>
+            <div style={{ fontSize: 13, fontWeight: 700, color: '#00E676' }}>✅ ESP32 Live — Real Sensor Data Active</div>
+            <div style={{ fontSize: 11, color: '#B0BEC5', marginTop: 2 }}>
+              MAC: <span style={{ color: '#00BFFF', fontFamily: 'JetBrains Mono' }}>00:70:07:25:52:C4</span> &nbsp;|&nbsp;
+              Last update: <span style={{ color: '#00E676', fontFamily: 'JetBrains Mono' }}>{b.updatedAt ? new Date(b.updatedAt).toLocaleTimeString() : '--'}</span>
+            </div>
+          </div>
+        </div>
+      )}
+
       {/* Hero */}
       <div className="section" style={{
         background: 'linear-gradient(135deg, rgba(0,191,255,0.08), rgba(0,128,255,0.04))',

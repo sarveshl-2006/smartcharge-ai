@@ -1,6 +1,7 @@
 const mongoose = require('mongoose');
 
 const energyManagementSchema = new mongoose.Schema({
+  macAddress: { type: String, default: '' },
   solarVoltage: { type: Number, default: 0 },
   solarCurrent: { type: Number, default: 0 },
   solarBatteryVoltage: { type: Number, default: 0 },

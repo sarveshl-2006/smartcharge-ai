@@ -2,6 +2,7 @@ const mongoose = require('mongoose');
 
 const batteryDataSchema = new mongoose.Schema({
   vehicleId: { type: String, default: 'BUS-001' },
+  macAddress: { type: String, default: '' },
   voltage: { type: Number, default: 0 },
   current: { type: Number, default: 0 },
   power: { type: Number, default: 0 },
